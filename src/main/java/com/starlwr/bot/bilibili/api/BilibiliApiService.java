@@ -8,6 +8,7 @@ import com.starlwr.bot.bilibili.account.Cookies;
 import com.starlwr.bot.bilibili.api.exception.NetworkException;
 import com.starlwr.bot.bilibili.api.exception.RequestFailedException;
 import com.starlwr.bot.bilibili.api.exception.ResponseCodeException;
+import com.starlwr.bot.bilibili.api.exception.RetryRequestedException;
 import com.starlwr.bot.bilibili.api.model.BilibiliEmojiInfo;
 import com.starlwr.bot.bilibili.api.model.BilibiliUserInfo;
 import com.starlwr.bot.bilibili.api.model.Danmu;
@@ -94,7 +95,7 @@ public class BilibiliApiService {
 
     private final RetryTemplate retryTemplate = new RetryTemplate();
 
-    private final BinaryExceptionClassifier retryableExceptionClassifier = new BinaryExceptionClassifier(List.of(NetworkException.class, SocketException.class, SocketTimeoutException.class));
+    private final BinaryExceptionClassifier retryableExceptionClassifier = new BinaryExceptionClassifier(List.of(NetworkException.class, SocketException.class, SocketTimeoutException.class, RetryRequestedException.class));
 
     private WebSign sign;
 
@@ -887,9 +888,9 @@ public class BilibiliApiService {
     }
 
     /**
-     * 根据 UID 列表批量获取直播间信息
-     * @param uids UID 列表
-     * @return 直播间信息列表
+     * 根据 UID 集合批量获取直播间信息
+     * @param uids UID 集合
+     * @return 直播间信息映射
      */
     public Map<String, Room> getLiveInfoByUids(Set<String> uids) {
         Map<String, Room> rooms = new HashMap<>();
@@ -907,10 +908,18 @@ public class BilibiliApiService {
         }
 
         String api = "https://api.live.bilibili.com/room/v1/Room/get_status_info_by_uids?uids[]=";
-
         List<List<String>> uidLists = ListUtils.partition(new ArrayList<>(uids), 100);
         for (List<String> uidList : uidLists) {
-            JSONObject result = requestBilibiliApi(api + uidList.stream().map(String::valueOf).collect(Collectors.joining("&uids[]=")));
+            String url = api + String.join("&uids[]=", uidList);
+            Map<String, String> headers = getBilibiliHeaders();
+            JSONObject result = executeWithRetry(() -> {
+                JSONObject response = doRequestBilibiliApi(url, "GET", headers, new HashMap<>(), JSONObject.class);
+                if (response == null) {
+                    throw new RetryRequestedException("批量获取直播间信息接口返回空数据");
+                }
+                return response;
+            });
+
             for (String uid : result.keySet()) {
                 JSONObject roomInfo = result.getJSONObject(uid);
 

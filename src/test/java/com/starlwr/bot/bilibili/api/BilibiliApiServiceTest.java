@@ -1,6 +1,7 @@
 package com.starlwr.bot.bilibili.api;
 
 import com.alibaba.fastjson2.JSON;
+import com.starlwr.bot.bilibili.api.exception.RetryRequestedException;
 import com.starlwr.bot.bilibili.api.model.Gift;
 import com.starlwr.bot.bilibili.api.model.Up;
 import com.starlwr.bot.bilibili.config.StarBotBilibiliProperties;
@@ -10,13 +11,17 @@ import com.starlwr.bot.core.cache.StarBotCaffeineCacheFactory;
 import com.starlwr.bot.core.config.StarBotCoreProperties;
 import com.starlwr.bot.core.http.HttpService;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.startsWith;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -30,6 +35,11 @@ class BilibiliApiServiceTest {
      * 礼物与大航海资料接口
      */
     private static final String GIFT_CONFIG_API = "https://api.live.bilibili.com/xlive/web-room/v1/giftPanel/roomGiftConfig?platform=pc";
+
+    /**
+     * 批量获取直播间信息的接口地址前缀
+     */
+    private static final String BATCH_LIVE_INFO_API = "https://api.live.bilibili.com/room/v1/Room/get_status_info_by_uids?uids[]=";
 
     /**
      * 验证按礼物 ID 和大航海类型读取批量写入的缓存
@@ -115,6 +125,45 @@ class BilibiliApiServiceTest {
     }
 
     /**
+     * 验证批量接口返回空数据后重试并读取直播间信息
+     */
+    @Test
+    void retriesBatchLiveInfoWhenResponseDataIsNull() {
+        StarBotBilibiliProperties properties = new StarBotBilibiliProperties();
+        properties.getNetwork().setApiRetryInterval(1);
+        HttpService http = mock(HttpService.class);
+        when(http.getJson(startsWith(BATCH_LIVE_INFO_API), anyMap())).thenReturn(
+                JSON.parseObject("""
+                        {"code":0,"data":null}
+                        """),
+                JSON.parseObject("""
+                        {"code":0,"data":{"1":{"uname":"主播","room_id":123,"live_status":1,"live_time":1000}}}
+                        """));
+        BilibiliApiService bilibili = createApiService(properties, http);
+
+        assertEquals("123", bilibili.getLiveInfoByUids(Set.of("1", "2")).get("1").getRoomId());
+        verify(http, times(2)).getJson(startsWith(BATCH_LIVE_INFO_API), anyMap());
+    }
+
+    /**
+     * 验证批量接口持续返回空数据时按配置停止重试并抛出异常
+     */
+    @Test
+    void throwsRetryRequestedExceptionWhenBatchLiveInfoAttemptsAreExhausted() {
+        StarBotBilibiliProperties properties = new StarBotBilibiliProperties();
+        properties.getNetwork().setApiRetryMaxTimes(2);
+        properties.getNetwork().setApiRetryInterval(1);
+        HttpService http = mock(HttpService.class);
+        when(http.getJson(startsWith(BATCH_LIVE_INFO_API), anyMap())).thenReturn(JSON.parseObject("""
+                {"code":0,"data":null}
+                """));
+        BilibiliApiService bilibili = createApiService(properties, http);
+
+        assertThrows(RetryRequestedException.class, () -> bilibili.getLiveInfoByUids(Set.of("1", "2")));
+        verify(http, times(2)).getJson(startsWith(BATCH_LIVE_INFO_API), anyMap());
+    }
+
+    /**
      * 验证礼物和 UP 主资料可以通过 JSON 序列化器还原
      */
     @Test
@@ -141,6 +190,8 @@ class BilibiliApiServiceTest {
     private BilibiliApiService createApiService(StarBotBilibiliProperties properties, HttpService http) {
         StarBotCacheService cacheService = new StarBotCacheService(new StarBotCoreProperties(),
                 List.of(new StarBotCaffeineCacheFactory()));
-        return new BilibiliApiService(properties, http, cacheService);
+        BilibiliApiService bilibili = new BilibiliApiService(properties, http, cacheService);
+        ReflectionTestUtils.invokeMethod(bilibili, "init");
+        return bilibili;
     }
 }
