@@ -77,7 +77,7 @@ public class BilibiliEventParser {
     public List<StarBotBaseLiveEvent> parseEvents(JSONObject data, LiveStreamerInfo source) {
         String type = data.getString("cmd");
         if (properties.getDebug().isLiveRoomRawMessageLog()) {
-            liveMessageLogger.debug("{}: {} -> {}", type, source.getRoomId(), data.toJSONString());
+            liveMessageLogger.debug("{}：{} -> {}", type, source.getRoomId(), data.toJSONString());
         }
 
         try {
@@ -86,7 +86,7 @@ public class BilibiliEventParser {
                 return parser.apply(data, source);
             }
         } catch (Exception e) {
-            log.error("处理直播间 {} 的 {} 类型消息异常: {}", source.getRoomId(), type, data.toJSONString(), e);
+            log.error("处理直播间 {} 的 {} 类型消息异常：{}", source.getRoomId(), type, data.toJSONString(), e);
         }
 
         return List.of();
@@ -135,7 +135,7 @@ public class BilibiliEventParser {
         try {
             payload = InteractWordV2.parseFrom(Base64.getDecoder().decode(encodedPayload));
         } catch (IOException | IllegalArgumentException e) {
-            log.error("解析直播间 {} 的 INTERACT_WORD_V2 消息异常, 内容: {}", source.getRoomId(), data.toJSONString(), e);
+            log.error("解析直播间 {} 的 INTERACT_WORD_V2 消息异常，内容：{}", source.getRoomId(), data.toJSONString(), e);
             return List.of();
         }
 
@@ -179,7 +179,7 @@ public class BilibiliEventParser {
                 return List.of(new BilibiliShareEvent(source, sender, timestamp));
             }
             default -> {
-                log.warn("未处理的直播间操作消息类型: {}, 内容: {}", msgType, data.toJSONString());
+                log.warn("未处理的直播间操作消息类型：{}，内容：{}", msgType, data.toJSONString());
                 return List.of();
             }
         }
@@ -310,7 +310,7 @@ public class BilibiliEventParser {
         try {
             payload = SendGiftV2.parseFrom(Base64.getDecoder().decode(encodedPayload));
         } catch (IOException | IllegalArgumentException e) {
-            log.error("解析直播间 {} 的 SEND_GIFT_V2 消息异常, 内容: {}", source.getRoomId(), data.toJSONString(), e);
+            log.error("解析直播间 {} 的 SEND_GIFT_V2 消息异常，内容：{}", source.getRoomId(), data.toJSONString(), e);
             return List.of();
         }
 
@@ -354,7 +354,7 @@ public class BilibiliEventParser {
                         ? new BilibiliPaidGiftEvent(source, sender, gift, timestamp)
                         : new BilibiliRandomGiftEvent(source, sender, randomGift, gift, timestamp));
             } else {
-                log.warn("未处理的直播间礼物消息, 内容: {}", data.toJSONString());
+                log.warn("未处理的直播间礼物消息，内容：{}", data.toJSONString());
             }
         }
         return events;
@@ -461,7 +461,7 @@ public class BilibiliEventParser {
                 return List.of(new BilibiliCaptainEvent(source, sender, operateType, price, count, unit, timestamp));
             }
             default -> {
-                log.warn("未处理的直播间大航海消息类型: {}, 内容: {}", guardLevel, data.toJSONString());
+                log.warn("未处理的直播间大航海消息类型：{}，内容：{}", guardLevel, data.toJSONString());
                 return List.of();
             }
         }

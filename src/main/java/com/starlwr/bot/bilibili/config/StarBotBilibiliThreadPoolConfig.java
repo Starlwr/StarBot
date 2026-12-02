@@ -41,7 +41,7 @@ public class StarBotBilibiliThreadPoolConfig {
             if (executor.isShutdown()) {
                 return;
             }
-            log.warn("Bilibili 线程池资源已耗尽, 请考虑增加线程池大小!");
+            log.warn("Bilibili 线程池资源已耗尽，请考虑增加线程池大小");
             r.run();
         }
     }

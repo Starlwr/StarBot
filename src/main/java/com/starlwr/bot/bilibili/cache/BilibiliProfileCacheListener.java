@@ -53,7 +53,7 @@ public class BilibiliProfileCacheListener {
                 profileCache.cacheUserProfile(userEvent.getSender());
             }
         } catch (Exception e) {
-            log.warn("从直播间事件中缓存用户资料失败: {}", event, e);
+            log.warn("从直播间事件中缓存用户资料失败：{}", event, e);
         }
     }
 }

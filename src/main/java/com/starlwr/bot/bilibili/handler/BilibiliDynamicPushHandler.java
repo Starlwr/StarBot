@@ -34,24 +34,24 @@ import java.util.Optional;
 
 /**
  * <h3>Bilibili 动态推送处理器</h3>
- * <h4>参数格式:</h4>
+ * <h4>参数格式：</h4>
  * <pre>
  *     {
- *         "at_all": Boolean (是否 @ 全体成员)
- *         "message": String (推送消息模版)
- *         “white_list”: List&lt;String&gt; (类型白名单) [与 black_list 二选一配置，二者均配置以白名单优先]
- *         "black_list": List&lt;String&gt; (类型黑名单) [与 white_list 二选一配置，二者均配置以白名单优先]
- *         "only_self_origin": Boolean (当动态类型为转发动态时，是否过滤掉源动态作者不为自己的动态)
+ *         "at_all": Boolean（是否 @ 全体成员）
+ *         "message": String（推送消息模版）
+ *         “white_list”: List&lt;String&gt;（类型白名单） [与 black_list 二选一配置，二者均配置以白名单优先]
+ *         "black_list": List&lt;String&gt;（类型黑名单） [与 white_list 二选一配置，二者均配置以白名单优先]
+ *         "only_self_origin": Boolean（当动态类型为转发动态时，是否过滤掉源动态作者不为自己的动态）
  *     }
  * </pre>
  * <h4>推送消息模版支持的参数：</h4>
  * <ul>
- *     <li>{uname}: 昵称</li>
- *     <li>{action}: 动态操作类型（发表了新动态，转发了动态，投稿了新视频...）</li>
- *     <li>{url}: 动态链接</li>
- *     <li>{picture}: 动态图片</li>
+ *     <li>{uname}：昵称</li>
+ *     <li>{action}：动态操作类型（发表了新动态，转发了动态，投稿了新视频...）</li>
+ *     <li>{url}：动态链接</li>
+ *     <li>{picture}：动态图片</li>
  * </ul>
- * <h4>默认参数:</h4>
+ * <h4>默认参数：</h4>
  * <pre>
  *     {
  *         "at_all": false,
@@ -96,7 +96,7 @@ public class BilibiliDynamicPushHandler implements StarBotEventHandler {
             Instant timestamp = Instant.ofEpochSecond(event.getDynamic().getModules().getJSONObject("module_author").getInteger("pub_ts"));
             Instant now = Instant.now();
             if (timestamp.isBefore(now.minus(pushMinutes, ChronoUnit.MINUTES))) {
-                log.info("[{}] {} 的动态发表时间在 {} 分钟前, 跳过推送", event.getPlatform(), event.getSource().getUname(), pushMinutes);
+                log.info("[{}] {} 的动态发表时间在 {} 分钟前，跳过推送", event.getPlatform(), event.getSource().getUname(), pushMinutes);
                 return;
             }
         }
@@ -106,12 +106,12 @@ public class BilibiliDynamicPushHandler implements StarBotEventHandler {
         JSONArray blackList = params.getJSONArray("black_list");
         if (CollectionUtils.isNotEmpty(whiteList)) {
             if (!whiteList.contains(type)) {
-                log.info("[{}] {} 的动态类型 {} 不在白名单中, 跳过推送", event.getPlatform(), event.getSource().getUname(), type);
+                log.info("[{}] {} 的动态类型 {} 不在白名单中，跳过推送", event.getPlatform(), event.getSource().getUname(), type);
                 return;
             }
         } else if (CollectionUtils.isNotEmpty(blackList)) {
             if (blackList.contains(type)) {
-                log.info("[{}] {} 的动态类型 {} 在黑名单中, 跳过推送", event.getPlatform(), event.getSource().getUname(), type);
+                log.info("[{}] {} 的动态类型 {} 在黑名单中，跳过推送", event.getPlatform(), event.getSource().getUname(), type);
                 return;
             }
         }
@@ -120,7 +120,7 @@ public class BilibiliDynamicPushHandler implements StarBotEventHandler {
         if ("DYNAMIC_TYPE_FORWARD".equals(type) && onlySelfOrigin) {
             String originUid = event.getDynamic().getOrigin().getModules().getJSONObject("module_author").getString("mid");
             if (!event.getSource().getUid().equals(originUid)) {
-                log.info("[{}] {} 的转发动态源作者不为自己, 跳过推送", event.getPlatform(), event.getSource().getUname());
+                log.info("[{}] {} 的转发动态源作者不为自己，跳过推送", event.getPlatform(), event.getSource().getUname());
                 return;
             }
         }
@@ -137,7 +137,7 @@ public class BilibiliDynamicPushHandler implements StarBotEventHandler {
                 try {
                     Files.createDirectories(path.getParent());
                 } catch (IOException e) {
-                    log.error("创建动态图片保存目录失败: {}", path.getParent(), e);
+                    log.error("创建动态图片保存目录失败：{}", path.getParent(), e);
                 }
                 optionalBase64 = dynamicPainter.paint(path.toString());
             } else {

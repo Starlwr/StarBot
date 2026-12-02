@@ -77,7 +77,7 @@ public class BilibiliBackupLivePushService {
 
         int interval = properties.getLive().getBackupLivePushInterval();
         if (interval < 10) {
-            log.warn("备用直播推送检测频率设置过小, 可能会造成 API 访问被暂时封禁, 推荐将其设置为 10 以上的数值");
+            log.warn("备用直播推送检测频率设置过小，可能会造成 API 访问被暂时封禁，推荐将其设置为 10 以上的数值");
         }
 
         uids.addAll(event.getUsers().stream().filter(user -> LivePlatform.BILIBILI.getName().equals(user.getPlatform())).filter(this::hasLivePushEvent).map(PushUser::getUid).collect(Collectors.toSet()));
@@ -94,7 +94,7 @@ public class BilibiliBackupLivePushService {
                     synchronized (BilibiliBackupLivePushService.class) {
                         Optional<Boolean> optionalLastLiveStatus = liveDataService.getLiveStatus(LivePlatform.BILIBILI.getName(), uid);
                         if (optionalLastLiveStatus.isEmpty()) {
-                            log.error("备用直播推送未获取到历史直播状态信息, 请向开发者反馈该问题");
+                            log.error("备用直播推送未获取到历史直播状态信息，请向开发者反馈该问题");
 
                             boolean nowLiveStatus = liveInfo.getLiveStatus() == 1;
                             liveDataService.setLiveStatus(LivePlatform.BILIBILI.getName(), uid, nowLiveStatus);
@@ -106,10 +106,10 @@ public class BilibiliBackupLivePushService {
 
                         Boolean lastLiveStatus = optionalLastLiveStatus.get();
                         if (!lastLiveStatus && liveInfo.getLiveStatus() == 1) {
-                            log.warn("备用直播推送捕获到开播事件, 若该日志大量出现, 说明直播间连接已被数据风控");
+                            log.warn("备用直播推送捕获到开播事件，若该日志大量出现，说明直播间连接已被数据风控");
                             eventPublisher.publishEvent(new BilibiliLiveOnEvent(liveInfo, Instant.now()));
                         } else if (lastLiveStatus && liveInfo.getLiveStatus() != 1) {
-                            log.warn("备用直播推送捕获到下播事件, 若该日志大量出现, 说明直播间连接已被数据风控");
+                            log.warn("备用直播推送捕获到下播事件，若该日志大量出现，说明直播间连接已被数据风控");
                             eventPublisher.publishEvent(new BilibiliLiveOffEvent(liveInfo, Instant.now()));
                         }
                     }

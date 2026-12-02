@@ -19,6 +19,6 @@ public class ResponseCodeException extends RuntimeException {
 
     @Override
     public String getMessage() {
-        return "接口返回错误代码: " + code + ", 信息: " + message;
+        return "接口返回错误代码：" + code + "，信息：" + message;
     }
 }

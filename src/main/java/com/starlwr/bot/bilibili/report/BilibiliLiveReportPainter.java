@@ -130,7 +130,7 @@ public class BilibiliLiveReportPainter {
         config.getSequence().removeIf(part -> {
             boolean isUnsupportedModule = !drawMethods.containsKey(part);
             if (isUnsupportedModule) {
-                log.warn("已移除不支持的直播报告模块: {}", part);
+                log.warn("已移除不支持的直播报告模块：{}", part);
             }
             return isUnsupportedModule;
         });
@@ -163,7 +163,7 @@ public class BilibiliLiveReportPainter {
             drawBottom();
             drawBackground();
         } catch (Exception e) {
-            log.error("绘制 {}(UID: {}, 房间号: {}) 的直播报告图片失败", up.getUname(), up.getUid(), up.getRoomIdString(), e);
+            log.error("绘制 {}（UID：{}，房间号：{}）的直播报告图片失败", up.getUname(), up.getUid(), up.getRoomIdString(), e);
             return Optional.empty();
         }
 
@@ -213,7 +213,7 @@ public class BilibiliLiveReportPainter {
                 liveArea = room.getAreaName();
                 liveTitle = room.getTitle();
             } catch (Exception e) {
-                log.error("获取 {}(UID: {}, 房间号: {}) 的直播信息失败", up.getUname(), up.getUid(), up.getRoomIdString(), e);
+                log.error("获取 {}（UID：{}，房间号：{}）的直播信息失败", up.getUname(), up.getUid(), up.getRoomIdString(), e);
             }
         }
 
@@ -653,8 +653,8 @@ public class BilibiliLiveReportPainter {
                     totalTokens += tokens.size();
 
                     if (debugEnabled) {
-                        debug.append("原文: ").append(contentText).append("\n");
-                        debug.append("切词: ").append(tokens.stream().map(token -> token.word).collect(Collectors.joining(" | "))).append("\n");
+                        debug.append("原文：").append(contentText).append("\n");
+                        debug.append("切词：").append(tokens.stream().map(token -> token.word).collect(Collectors.joining(" | "))).append("\n");
                     }
 
                     for (SegToken token : tokens) {
@@ -671,22 +671,22 @@ public class BilibiliLiveReportPainter {
 
                 if (debugEnabled) {
                     try {
-                        debug.append("统计: 弹幕数 ").append(danmuCount)
-                                .append(", 词条数 ").append(totalTokens)
-                                .append(", 去重词数 ").append(frequency.size()).append("\n");
+                        debug.append("统计：弹幕数 ").append(danmuCount)
+                                .append("，词条数 ").append(totalTokens)
+                                .append("，去重词数 ").append(frequency.size()).append("\n");
 
-                        debug.append("词频排序(降序):\n");
+                        debug.append("词频排序（降序）：\n");
                         frequency.entrySet().stream()
                                 .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
                                 .forEach(entry -> debug.append(entry.getKey())
-                                        .append("(").append(entry.getValue()).append(")").append("\n"));
+                                        .append("（").append(entry.getValue()).append("）").append("\n"));
 
                         Path directory = Paths.get("debug", "WordCloud");
                         Files.createDirectories(directory);
                         DateTimeFormatter fileTimestamp = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
                         Path file = directory.resolve("word-cloud-debug-" + up.getUname() + "-" + fileTimestamp.format(LocalDateTime.now()) + ".log");
                         Files.write(file, debug.toString().getBytes(StandardCharsets.UTF_8));
-                        log.info("弹幕词云分词调试结果已输出至: {}", file.toAbsolutePath());
+                        log.info("弹幕词云分词调试结果已输出至：{}", file.toAbsolutePath());
                     } catch (IOException e) {
                         log.error("输出弹幕词云分词调试结果失败", e);
                     }

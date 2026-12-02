@@ -48,7 +48,7 @@ public class BilibiliWordCloudService {
             System.setOut(original);
         }
 
-        log.info("弹幕词云分词服务初始化完成, 用时: {} 毫秒", System.currentTimeMillis() - startTime);
+        log.info("弹幕词云分词服务初始化完成，用时：{} 毫秒", System.currentTimeMillis() - startTime);
     }
 
     /**

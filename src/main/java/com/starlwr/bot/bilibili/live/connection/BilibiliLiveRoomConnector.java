@@ -178,10 +178,10 @@ public class BilibiliLiveRoomConnector {
             } catch (Exception e) {
                 status = ConnectStatus.ERROR;
                 if (e instanceof TimeoutException) {
-                    log.warn("与 {} 的直播间 {} 连接超时, 将在 {} 秒后重新连接", up.getUname(), up.getRoomId(), interval / 1000);
+                    log.warn("与 {} 的直播间 {} 连接超时，将在 {} 秒后重新连接", up.getUname(), up.getRoomId(), interval / 1000);
                     sessionFuture.cancel(true);
                 } else {
-                    log.warn("与 {} 的直播间 {} 连接异常, 将在 {} 秒后重新连接", up.getUname(), up.getRoomId(), interval / 1000, e);
+                    log.warn("与 {} 的直播间 {} 连接异常，将在 {} 秒后重新连接", up.getUname(), up.getRoomId(), interval / 1000, e);
                 }
 
                 try {
@@ -290,7 +290,7 @@ public class BilibiliLiveRoomConnector {
         }
 
         if (properties.getLive().getAutoDetectLiveRoomRiskRatio() < 1 || properties.getLive().getAutoDetectLiveRoomRiskRatio() > 100) {
-            log.warn("直播间数据风控检测阈值配置不正确({}%), 请配置为 1 ~ 100 的数值后重试", properties.getLive().getAutoDetectLiveRoomRiskRatio());
+            log.warn("直播间数据风控检测阈值配置不正确（{}%），请配置为 1 ~ 100 的数值后重试", properties.getLive().getAutoDetectLiveRoomRiskRatio());
             return;
         }
 
@@ -318,7 +318,7 @@ public class BilibiliLiveRoomConnector {
                         .map(danmu -> new DanmuDTO(danmu.getSender().getUid(), danmu.getContent(), danmu.getTimestamp().getEpochSecond()))
                         .toList();
             } catch (Exception e) {
-                log.error("直播间风控检测获取直播间 {} 最新弹幕失败, 偶然出现此异常可忽略", up.getRoomId(), e);
+                log.error("直播间风控检测获取直播间 {} 最新弹幕失败，偶然出现此异常可忽略", up.getRoomId(), e);
                 return;
             }
 
@@ -331,7 +331,7 @@ public class BilibiliLiveRoomConnector {
             long receivedCount = apiDanmus.stream().filter(latestDanmus::contains).count();
             double ratio = (double) receivedCount / apiDanmus.size() * 100;
             if (ratio < properties.getLive().getAutoDetectLiveRoomRiskRatio()) {
-                log.debug("{} 的直播间 {} 数据抓取比例: {}%, 已达到风控阈值, 房间最新弹幕: {}", up.getUname(), up.getRoomId(), Math.round(ratio), apiDanmus);
+                log.debug("{} 的直播间 {} 数据抓取比例：{}%，已达到风控阈值，房间最新弹幕：{}", up.getUname(), up.getRoomId(), Math.round(ratio), apiDanmus);
 
                 status = ConnectStatus.RISK;
 
@@ -378,10 +378,10 @@ public class BilibiliLiveRoomConnector {
      */
     private byte[] pack(DataHeaderType headerType, DataPackType packType, byte[] data) {
         if (headerType != DataHeaderType.RAW_JSON && headerType != DataHeaderType.HEARTBEAT) {
-            throw new IllegalArgumentException("不支持的数据包协议版本: " + headerType);
+            throw new IllegalArgumentException("不支持的数据包协议版本：" + headerType);
         }
         if (packType != DataPackType.HEARTBEAT && packType != DataPackType.VERIFY) {
-            throw new IllegalArgumentException("不支持的数据包类型: " + packType);
+            throw new IllegalArgumentException("不支持的数据包类型：" + packType);
         }
 
         int totalLength = data.length + 16;
@@ -543,7 +543,7 @@ public class BilibiliLiveRoomConnector {
             }
 
             executor.submit(() -> {
-                log.info("与 {} 的直播间 {} 的 Websocket 连接成功, 开始发送认证数据", up.getUname(), up.getRoomId());
+                log.info("与 {} 的直播间 {} 的 Websocket 连接成功，开始发送认证数据", up.getUname(), up.getRoomId());
                 connector.session = session;
                 try {
                     connector.sendVerifyData();
@@ -586,7 +586,7 @@ public class BilibiliLiveRoomConnector {
                                         synchronized (BilibiliBackupLivePushService.class) {
                                             Optional<Boolean> optionalLastLiveStatus = connector.liveDataService.getLiveStatus(LivePlatform.BILIBILI.getName(), up.getUid());
                                             if (optionalLastLiveStatus.isEmpty()) {
-                                                log.error("直播推送未获取到历史直播状态信息, 请向开发者反馈该问题");
+                                                log.error("直播推送未获取到历史直播状态信息，请向开发者反馈该问题");
                                                 connector.liveDataService.setLiveStatus(LivePlatform.BILIBILI.getName(), up.getUid(), true);
                                                 connector.liveDataService.setLiveStartTime(LivePlatform.BILIBILI.getName(), up.getUid(), liveOnEvent.getTimestamp());
                                             } else {
@@ -599,7 +599,7 @@ public class BilibiliLiveRoomConnector {
                                         synchronized (BilibiliBackupLivePushService.class) {
                                             Optional<Boolean> optionalLastLiveStatus = connector.liveDataService.getLiveStatus(LivePlatform.BILIBILI.getName(), up.getUid());
                                             if (optionalLastLiveStatus.isEmpty()) {
-                                                log.error("直播推送未获取到历史直播状态信息, 请向开发者反馈该问题");
+                                                log.error("直播推送未获取到历史直播状态信息，请向开发者反馈该问题");
                                                 connector.liveDataService.setLiveStatus(LivePlatform.BILIBILI.getName(), up.getUid(), false);
                                                 connector.liveDataService.setLiveEndTime(LivePlatform.BILIBILI.getName(), up.getUid(), liveOffEvent.getTimestamp());
                                             } else {
@@ -621,7 +621,7 @@ public class BilibiliLiveRoomConnector {
                                 BilibiliConnectedEvent event = new BilibiliConnectedEvent(up);
                                 connector.eventPublisher.publishEvent(event);
                             } else {
-                                log.warn("收到 {} 的直播间 {} 的未知类型({})消息: {}", up.getUname(), up.getRoomId(), dataPackType, data.toJSONString());
+                                log.warn("收到 {} 的直播间 {} 的未知类型（{}）消息：{}", up.getUname(), up.getRoomId(), dataPackType, data.toJSONString());
                             }
                         }
                     }
@@ -641,7 +641,7 @@ public class BilibiliLiveRoomConnector {
             executor.execute(() -> {
                 if (connector.status != ConnectStatus.CLOSING) {
                     connector.status = ConnectStatus.ERROR;
-                    log.warn("与 {} 的直播间 {} 连接异常, 将在 {} 秒后重新连接", up.getUname(), up.getRoomId(), interval / 1000, exception);
+                    log.warn("与 {} 的直播间 {} 连接异常，将在 {} 秒后重新连接", up.getUname(), up.getRoomId(), interval / 1000, exception);
                     try {
                         Thread.sleep(interval);
                     } catch (InterruptedException e) {
@@ -672,15 +672,15 @@ public class BilibiliLiveRoomConnector {
                 }
 
                 if (connector.status == ConnectStatus.TIMEOUT) {
-                    log.warn("{} 的直播间 {} 心跳响应超时, 将在 {} 秒后重新连接", up.getUname(), up.getRoomId(), interval / 1000);
+                    log.warn("{} 的直播间 {} 心跳响应超时，将在 {} 秒后重新连接", up.getUname(), up.getRoomId(), interval / 1000);
                 } else if (connector.status == ConnectStatus.RISK) {
-                    log.warn("检测到 {} 的直播间 {} 被数据风控, 抓取到的数据不完整, 将在 {} 秒后重新连接", up.getUname(), up.getRoomId(), interval / 1000);
+                    log.warn("检测到 {} 的直播间 {} 被数据风控，抓取到的数据不完整，将在 {} 秒后重新连接", up.getUname(), up.getRoomId(), interval / 1000);
                 } else {
                     connector.status = ConnectStatus.ERROR;
                     if (connector.received) {
-                        log.warn("与 {} 的直播间 {} 连接断开 ({}: {}), 将在 {} 秒后重新连接", up.getUname(), up.getRoomId(), closeStatus.getCode(), closeStatus.getReason(), interval / 1000);
+                        log.warn("与 {} 的直播间 {} 连接断开（{}：{}），将在 {} 秒后重新连接", up.getUname(), up.getRoomId(), closeStatus.getCode(), closeStatus.getReason(), interval / 1000);
                     } else {
-                        log.error("与 {} 的直播间 {} 连接异常, 自连接建立后未收到响应数据, 将在 {} 秒后重新连接", up.getUname(), up.getRoomId(), interval / 1000);
+                        log.error("与 {} 的直播间 {} 连接异常，自连接建立后未收到响应数据，将在 {} 秒后重新连接", up.getUname(), up.getRoomId(), interval / 1000);
                     }
                 }
 

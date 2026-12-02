@@ -146,7 +146,7 @@ public class BilibiliLiveReportPainterTest {
      * <p>
      * 验证：paint 返回 Base64 字符串；{@link #SAVE_IMAGE} 为 true 时额外保存图片并断言文件存在、非空、
      * 可读取且尺寸有效；同时开启词云分词调试（wordCloudDebug），断言 debug/WordCloud 目录下生成
-     * word-cloud-debug-测试主播-时间戳.log，内容包含"切词"与"统计"行，并在测试结束后清理调试目录
+     * word-cloud-debug-测试主播-时间戳.log，内容包含“切词”与“统计”行，并在测试结束后清理调试目录
      */
     @Test
     public void testPaintLiveReport() throws Exception {
@@ -201,7 +201,7 @@ public class BilibiliLiveReportPainterTest {
         LiveDataService liveDataService = mock(LiveDataService.class);
         when(liveDataService.getLiveStartTime(PLATFORM, UID)).thenReturn(Optional.of(1784617225000L));
         when(liveDataService.getLiveEndTime(PLATFORM, UID)).thenReturn(Optional.of(1784620000000L));
-        // getCustomObject(Integer.class, platform, 键名, uid)：varargs 展开后索引 0=type, 1=platform, 2=键名, 3=uid
+        // getCustomObject(Integer.class, platform, 键名, uid)：varargs 展开后索引 0=type，1=platform，2=键名，3=uid
         when(liveDataService.getCustomObject(eq(Integer.class), any(String[].class))).thenAnswer(invocation -> {
             String key = invocation.getArgument(2, String.class);
             return switch (key) {
@@ -254,7 +254,7 @@ public class BilibiliLiveReportPainterTest {
             assertNotNull(image, "图片应可读取");
             assertTrue(image.getWidth() > 0 && image.getHeight() > 0, "图片尺寸应有效");
 
-            System.out.println("生成图片: " + file.getAbsolutePath() + " 尺寸: " + image.getWidth() + "x" + image.getHeight());
+            System.out.println("生成图片：" + file.getAbsolutePath() + " 尺寸：" + image.getWidth() + "x" + image.getHeight());
         } else {
             // 默认仅内存绘制，不保存图片文件
             result = painter.paint();
@@ -274,7 +274,7 @@ public class BilibiliLiveReportPainterTest {
             assertTrue(debugContent.contains("切词"), "调试文件应包含切词结果");
             assertTrue(debugContent.contains("统计"), "调试文件应包含统计行");
             // 每条非空白弹幕都应输出一行原文，验证弹幕数量充足且 contentText 提取生效
-            long originalLines = debugContent.lines().filter(line -> line.startsWith("原文: ")).count();
+            long originalLines = debugContent.lines().filter(line -> line.startsWith("原文：")).count();
             assertTrue(originalLines >= 25, "调试文件应包含全部弹幕原文, 实际: " + originalLines);
             // 词云数据中高频词应多次出现，验证重复弹幕被正确计数
             assertTrue(debugContent.contains("晚安"), "调试文件应包含高频词「晚安」的切词结果");
@@ -665,7 +665,7 @@ public class BilibiliLiveReportPainterTest {
      * 共 28 条贴近真实直播的弹幕，时间跨度 1~28 分钟满足曲线图至少一分钟的校验；
      * 高频词多次重复（晚安、好听、再来一首、666、哈哈哈哈哈、破防了等）确保弹幕词云能产出足够词条与明显频次差异；
      * 弹幕狂魔 8 条、话痨小王 6 条、互动达人 5 条、潜水员甲 3 条、潜水员乙/丙各 2 条、潜水员丁/戊各 1 条，
-     * 发送者占比各不相同，使发送者分布图出现"其他"汇总；
+     * 发送者占比各不相同，使发送者分布图出现“其他”汇总；
      * 词云仅统计本列表的 contentText
      *
      * @return 普通弹幕记录列表
@@ -703,7 +703,7 @@ public class BilibiliLiveReportPainterTest {
         // 潜水员丁：1 条
         list.add(createDanmu(start + index++ * 60_000L, 10007L, "潜水"));
         // 潜水员戊：1 条
-        list.add(createDanmu(start + index++ * 60_000L, 10008L, "路过"));
+        list.add(createDanmu(start + index * 60_000L, 10008L, "路过"));
         return list;
     }
 
@@ -773,7 +773,7 @@ public class BilibiliLiveReportPainterTest {
         // 尝鲜观众：1 个，盈亏 0
         list.add(createBox(start + index++ * 60_000L, 30003L, 1, "整蛊盲盒", 100.0, "表情包", 100.0));
         // 盒子老手：1 个，盈亏 -80
-        list.add(createBox(start + index++ * 60_000L, 30004L, 1, "整蛊盲盒", 100.0, "辣条", 20.0));
+        list.add(createBox(start + index * 60_000L, 30004L, 1, "整蛊盲盒", 100.0, "辣条", 20.0));
         return list;
     }
 
@@ -825,7 +825,7 @@ public class BilibiliLiveReportPainterTest {
         list.add(createGift(start + index++ * 60_000L, 40002L, 1, "辣条", 0.1, 0.1));
         list.add(createGift(start + index++ * 60_000L, 40002L, 2, "辣条", 0.1, 0.2));
         // 新来的：金额 0.1，件数 1
-        list.add(createGift(start + index++ * 60_000L, 40003L, 1, "小花花", 0.1, 0.1));
+        list.add(createGift(start + index * 60_000L, 40003L, 1, "小花花", 0.1, 0.1));
         return list;
     }
 
@@ -876,7 +876,7 @@ public class BilibiliLiveReportPainterTest {
         // 一笔千金：500 元
         list.add(createSuperChat(start + index++ * 60_000L, 50002L, 500.0, "再来一曲"));
         // 轻量助力：30 元
-        list.add(createSuperChat(start + index++ * 60_000L, 50003L, 30.0, "冲冲冲"));
+        list.add(createSuperChat(start + index * 60_000L, 50003L, 30.0, "冲冲冲"));
         return list;
     }
 
@@ -910,7 +910,7 @@ public class BilibiliLiveReportPainterTest {
         // 续费舰长：续费 1 月（开通+续费合并统计）
         list.add(createGuard(start + index++ * 60_000L, 60004L, "Captain", "RENEWAL", 1, 138.0));
         // 舰长小白：舰长 1 月
-        list.add(createGuard(start + index++ * 60_000L, 60005L, "Captain", "ACTIVATION", 1, 138.0));
+        list.add(createGuard(start + index * 60_000L, 60005L, "Captain", "ACTIVATION", 1, 138.0));
         return list;
     }
 
@@ -942,7 +942,7 @@ public class BilibiliLiveReportPainterTest {
         list.add(createEnterRoom(start + index++ * 60_000L, 70001L));
         list.add(createEnterRoom(start + index++ * 60_000L, 70002L));
         list.add(createEnterRoom(start + index++ * 60_000L, 70003L));
-        list.add(createEnterRoom(start + index++ * 60_000L, 70001L));
+        list.add(createEnterRoom(start + index * 60_000L, 70001L));
         return list;
     }
 

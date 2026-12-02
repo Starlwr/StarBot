@@ -63,7 +63,7 @@ public class BilibiliLiveRoomService {
     @EventListener(StarBotDataSourceLoadCompleteEvent.class)
     public void onStarBotDataSourceLoadCompleteEvent() {
         if (ups.size() > 50 && properties.getLive().isAutoDetectLiveRoomRisk()) {
-            log.warn("需要连接的直播间过多, 将不可避免的有部分直播间被数据风控, 建议关闭直播间数据风控检测功能, 避免持续尝试重新连接直播间导致更严重的风控");
+            log.warn("需要连接的直播间过多，将不可避免的有部分直播间被数据风控，建议关闭直播间数据风控检测功能，避免持续尝试重新连接直播间导致更严重的风控");
         }
     }
 
@@ -82,13 +82,13 @@ public class BilibiliLiveRoomService {
      */
     public synchronized void addByUid(String uid) {
         if (ups.containsKey(uid)) {
-            log.warn("UID 为 {} 的 UP 主已存在于监听列表中, 无需重复添加", uid);
+            log.warn("UID 为 {} 的 UP 主已存在于监听列表中，无需重复添加", uid);
             return;
         }
 
         Up up = bilibili.getUpInfoByUid(uid);
         if (up.getRoomId() == null) {
-            log.warn("{}(UID: {}) 还未开通直播间", up.getUname(), uid);
+            log.warn("{}（UID：{}）还未开通直播间", up.getUname(), uid);
             return;
         }
 
@@ -102,7 +102,7 @@ public class BilibiliLiveRoomService {
     public synchronized void addByRoomId(String roomId) {
         Up up = bilibili.getUpInfoByRoomId(roomId);
         if (ups.containsKey(up.getUid())) {
-            log.warn("房间号为 {} 的 UP 主已存在于监听列表中, 无需重复添加", up.getRoomId());
+            log.warn("房间号为 {} 的 UP 主已存在于监听列表中，无需重复添加", up.getRoomId());
             return;
         }
 
@@ -115,12 +115,12 @@ public class BilibiliLiveRoomService {
      */
     public synchronized void addUp(Up up) {
         if (up.getRoomId() == null) {
-            log.warn("{}(UID: {}) 还未开通直播间", up.getUname(), up.getUid());
+            log.warn("{}（UID：{}）还未开通直播间", up.getUname(), up.getUid());
             return;
         }
 
         if (ups.containsKey(up.getUid())) {
-            log.warn("{}(UID: {}, 房间号: {}) 已存在于监听列表中, 无需重复添加", up.getUname(), up.getUid(), up.getRoomIdString());
+            log.warn("{}（UID：{}，房间号：{}）已存在于监听列表中，无需重复添加", up.getUname(), up.getUid(), up.getRoomIdString());
             return;
         }
 
@@ -147,7 +147,7 @@ public class BilibiliLiveRoomService {
      */
     public synchronized void removeByUid(String uid) {
         if (!ups.containsKey(uid)) {
-            log.warn("UID 为 {} 的 UP 主不存在于监听列表中, 无需移除", uid);
+            log.warn("UID 为 {} 的 UP 主不存在于监听列表中，无需移除", uid);
             return;
         }
 
@@ -161,7 +161,7 @@ public class BilibiliLiveRoomService {
     public synchronized void removeByRoomId(String roomId) {
         String uid = roomIdMap.get(roomId);
         if (uid == null) {
-            log.warn("房间号为 {} 的 UP 主不存在于监听列表中, 无需移除", roomId);
+            log.warn("房间号为 {} 的 UP 主不存在于监听列表中，无需移除", roomId);
             return;
         }
 
@@ -174,7 +174,7 @@ public class BilibiliLiveRoomService {
      */
     public synchronized void removeUp(Up up) {
         if (!ups.containsKey(up.getUid())) {
-            log.warn("{}(UID: {}, 房间号: {}) 不存在于监听列表中, 无需移除", up.getUname(), up.getUid(), up.getRoomIdString());
+            log.warn("{}（UID：{}，房间号：{}）不存在于监听列表中，无需移除", up.getUname(), up.getUid(), up.getRoomIdString());
             return;
         }
 

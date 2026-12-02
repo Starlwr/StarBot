@@ -292,7 +292,7 @@ public class BilibiliApiService {
         } else if ("POST".equalsIgnoreCase(method)) {
             result = http.postJsonAsForm(url, headers, params);
         } else {
-            throw new IllegalArgumentException("不支持的请求方法: " + method);
+            throw new IllegalArgumentException("不支持的请求方法：" + method);
         }
 
         return parseBilibiliApiResponse(result, type);
@@ -316,7 +316,7 @@ public class BilibiliApiService {
         } else if ("POST".equalsIgnoreCase(method)) {
             result = http.asyncPostJsonAsForm(url, headers, params);
         } else {
-            return CompletableFuture.failedFuture(new IllegalArgumentException("不支持的请求方法: " + method));
+            return CompletableFuture.failedFuture(new IllegalArgumentException("不支持的请求方法：" + method));
         }
 
         return result.thenApply(response -> parseBilibiliApiResponse(response, type));
@@ -331,12 +331,12 @@ public class BilibiliApiService {
      */
     private <T> T parseBilibiliApiResponse(JSONObject result, Class<T> type) {
         if (!result.containsKey("code")) {
-            throw new RequestFailedException("API 返回数据未含 code 字段: " + result);
+            throw new RequestFailedException("API 返回数据未含 code 字段：" + result);
         }
 
         Integer code = result.getInteger("code");
         if (code != 0) {
-            // 4101130: 请求数据发生错误，请刷新或稍后重试, 4101131: 加载错误，请稍后再试, 4101132: 加载错误，请稍后再试, 22015: 您的账号异常，请稍后再试, 1024: timeout
+            // 4101130：请求数据发生错误，请刷新或稍后重试，4101131：加载错误，请稍后再试，4101132：加载错误，请稍后再试，22015：您的账号异常，请稍后再试，1024：timeout
             if (code == 4101130 || code == 4101131 || code == 4101132 || code == 22015 || code == 1024) {
                 throw new NetworkException(code);
             }
@@ -361,7 +361,7 @@ public class BilibiliApiService {
                 throw new IllegalArgumentException("返回类型参数只能为 JSONObject 或 JSONArray");
             }
         } else {
-            throw new RequestFailedException("API 返回数据未含 data 或 result 字段: " + result);
+            throw new RequestFailedException("API 返回数据未含 data 或 result 字段：" + result);
         }
     }
 
@@ -485,7 +485,7 @@ public class BilibiliApiService {
 
     /**
      * 获取扫码登录信息
-     * @return 扫码登录链接, 二维码 Token
+     * @return 扫码登录链接，二维码 Token
      */
     public Pair<String, String> getQrCodeLoginInfo() {
         String api = "https://passport.bilibili.com/x/passport-login/web/qrcode/generate";
@@ -514,14 +514,14 @@ public class BilibiliApiService {
         if (code == 0) {
             Cookies loginCookies = parseLoginCookies(response.getHeaders().get(HttpHeaders.SET_COOKIE));
             if (StringUtils.isBlank(loginCookies.getSessData()) || StringUtils.isBlank(loginCookies.getBiliJct())) {
-                log.error("扫码登录成功, 但未能解析出登录凭据, 原始接口返回结果: {}", body.toJSONString());
+                log.error("扫码登录成功，但未能解析出登录凭据，原始接口返回结果：{}", body.toJSONString());
                 return false;
             }
 
             try {
                 loginCookies.setBuvid3(getBuvid3());
             } catch (Exception e) {
-                log.warn("获取 buvid3 失败: {}", e.getMessage());
+                log.warn("获取 buvid3 失败：{}", e.getMessage());
             }
 
             cookies = loginCookies;
@@ -808,10 +808,10 @@ public class BilibiliApiService {
                     Danmu danmu = new Danmu(DanmuType.EMOJI, sender, reply, content, "", emojis, timestamp);
                     danmus.add(danmu);
                 } else {
-                    log.warn("未处理的弹幕类型: {}, 内容: {}", type, message.toJSONString());
+                    log.warn("未处理的弹幕类型：{}，内容：{}", type, message.toJSONString());
                 }
             } catch (Exception e) {
-                log.error("读取弹幕信息异常, 原始接口返回结果: {}", message.toJSONString(), e);
+                log.error("读取弹幕信息异常，原始接口返回结果：{}", message.toJSONString(), e);
             }
         }
 
@@ -1007,7 +1007,7 @@ public class BilibiliApiService {
         try {
             return result.getJSONArray("items").toList(Dynamic.class);
         } catch (Exception e) {
-            log.error("获取动态更新列表失败, 原始接口返回内容: {}", result.toJSONString(), e);
+            log.error("获取动态更新列表失败，原始接口返回内容：{}", result.toJSONString(), e);
             return Collections.emptyList();
         }
     }
@@ -1079,9 +1079,9 @@ public class BilibiliApiService {
     }
 
     /**
-     * 获取粉丝团数(点亮粉丝勋章的粉丝数)
+     * 获取粉丝团数（点亮粉丝勋章的粉丝数）
      * @param uid UID
-     * @return 粉丝团数(点亮粉丝勋章的粉丝数)
+     * @return 粉丝团数（点亮粉丝勋章的粉丝数）
      */
     public int getFansMedalCount(String uid) {
         String api = "https://api.live.bilibili.com/xlive/web-room/v1/index/getDanmuMedalAnchorInfo?ruid=" + uid;

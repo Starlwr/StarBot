@@ -107,7 +107,7 @@ public class BilibiliDynamicPainter {
             drawBottom();
             drawBackground();
         } catch (Exception e) {
-            log.error("绘制动态图片失败: {}", JSON.toJSONString(this.dynamic), e);
+            log.error("绘制动态图片失败：{}", JSON.toJSONString(this.dynamic), e);
             return Optional.empty();
         }
 
@@ -142,7 +142,7 @@ public class BilibiliDynamicPainter {
 
         Optional<BufferedImage> optionalFace = bilibili.getBilibiliImage(author.getString("face"));
         Optional<BufferedImage> optionalPendant = bilibili.getBilibiliImage(author.getJSONObject("pendant").getString("image"));
-        // -1: 无认证, 0: 个人认证, 1: 机构认证
+        // -1：无认证，0：个人认证，1：机构认证
         Integer officialType = author.getJSONObject("official_verify").getInteger("type");
         boolean isVip = "".equals(author.getJSONObject("vip").getString("nickname_color"));
         String uname = author.getString("name");
@@ -227,9 +227,9 @@ public class BilibiliDynamicPainter {
             }
             default -> {
                 if (isForward) {
-                    log.warn("未处理的源动态类型 {}: {}", currentDynamic.getType(), JSON.toJSONString(this.dynamic));
+                    log.warn("未处理的源动态类型 {}：{}", currentDynamic.getType(), JSON.toJSONString(this.dynamic));
                 } else {
-                    log.warn("未处理的动态类型 {}: {}", currentDynamic.getType(), JSON.toJSONString(this.dynamic));
+                    log.warn("未处理的动态类型 {}：{}", currentDynamic.getType(), JSON.toJSONString(this.dynamic));
                 }
             }
         }
@@ -371,7 +371,7 @@ public class BilibiliDynamicPainter {
                         } else if ("jd".equals(iconName)) {
                             iconUrl = "classpath:images/dynamic/jd.png";
                         } else {
-                            log.warn("未处理的图标类型 {}: {}", iconName, JSON.toJSONString(this.dynamic));
+                            log.warn("未处理的图标类型 {}：{}", iconName, JSON.toJSONString(this.dynamic));
                         }
                     }
 
@@ -396,7 +396,7 @@ public class BilibiliDynamicPainter {
                         currentPainter.drawElement(codePoint, CommonPainter.COLOR_LINK);
                     }
                 }
-                default -> log.warn("未处理的动态内容区块类型 {}: {}", type, JSON.toJSONString(this.dynamic));
+                default -> log.warn("未处理的动态内容区块类型 {}：{}", type, JSON.toJSONString(this.dynamic));
             }
         }
 
@@ -1443,7 +1443,7 @@ public class BilibiliDynamicPainter {
                 BufferedImage image = painter.getImage();
                 this.painter.drawImage(image);
             }
-            default -> log.warn("未处理的附加卡片类型 {}: {}", type, JSON.toJSONString(this.dynamic));
+            default -> log.warn("未处理的附加卡片类型 {}：{}", type, JSON.toJSONString(this.dynamic));
         }
     }
 

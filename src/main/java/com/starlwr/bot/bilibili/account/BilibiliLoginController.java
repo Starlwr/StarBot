@@ -48,10 +48,10 @@ public class BilibiliLoginController {
 
         String content = QrCodeUtil.generateQrCodeAndGetBase64(url, 500)
                 .map("""
-                        <h2>请使用 Bilibili APP 扫描以下二维码进行登录:</h2>
+                        <h2>请使用 Bilibili APP 扫描以下二维码进行登录：</h2>
                         <img src="data:image/png;base64,%s" alt="二维码"/>
                         """::formatted)
-                .orElse("<h2 style=\"color:red;\">生成二维码失败, 请检查日志</h2>");
+                .orElse("<h2 style=\"color:red;\">生成二维码失败，请检查日志</h2>");
         return QR_CODE_PAGE.formatted(content);
     }
 }

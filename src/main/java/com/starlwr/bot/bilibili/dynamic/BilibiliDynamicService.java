@@ -104,7 +104,7 @@ public class BilibiliDynamicService {
     private void startDynamicPush() {
         int interval = properties.getDynamic().getApiRequestInterval();
         if (interval < 10) {
-            log.warn("动态推送抓取频率设置过小, 可能会造成动态抓取 API 访问被暂时封禁, 推荐将其设置为 10 以上的数值");
+            log.warn("动态推送抓取频率设置过小，可能会造成动态抓取 API 访问被暂时封禁，推荐将其设置为 10 以上的数值");
         }
 
         try {
@@ -112,9 +112,9 @@ public class BilibiliDynamicService {
         } catch (Exception e) {
             int pushMinutes = properties.getDynamic().getPushMinutes();
             if (pushMinutes == 0) {
-                log.error("初始化动态列表异常, 可能造成近期动态被重复推送, 请注意", e);
+                log.error("初始化动态列表异常，可能造成近期动态被重复推送，请注意", e);
             } else {
-                log.error("初始化动态列表异常, 可能造成 {} 分钟内的动态被重复推送, 请注意", pushMinutes, e);
+                log.error("初始化动态列表异常，可能造成 {} 分钟内的动态被重复推送，请注意", pushMinutes, e);
             }
         }
 
@@ -131,7 +131,7 @@ public class BilibiliDynamicService {
                     dynamicIds.add(dynamic.getId());
 
                     if (properties.getDebug().isDynamicRawMessageLog()) {
-                        dynamicLogger.debug("{}: {}", dynamic.getType(), JSON.toJSONString(dynamic));
+                        dynamicLogger.debug("{}：{}", dynamic.getType(), JSON.toJSONString(dynamic));
                     }
 
                     if ("DYNAMIC_TYPE_LIVE_RCMD".equals(dynamic.getType())) {
@@ -162,7 +162,7 @@ public class BilibiliDynamicService {
                             url = "https://t.bilibili.com/" + dynamic.getId();
                         }
 
-                        log.info("[{}] [动态更新] {}: {}", user.getPlatform(), user.getUname(), url);
+                        log.info("[{}] [动态更新] {}：{}", user.getPlatform(), user.getUname(), url);
 
                         LiveStreamerInfo info = new LiveStreamerInfo(user.getUid(), user.getUname(), user.getRoomId(), user.getFace());
                         eventPublisher.publishEvent(new BilibiliDynamicUpdateEvent(info, dynamic, action, url, Instant.now()));
@@ -181,7 +181,7 @@ public class BilibiliDynamicService {
      */
     private void autoFollowUps() {
         if (!properties.getDynamic().isAutoFollow()) {
-            log.warn("未启用自动关注开启了动态推送的 UP 主, 未关注的 UP 主的动态将无法被推送, 请手动关注所有需要动态推送的 UP 主");
+            log.warn("未启用自动关注开启了动态推送的 UP 主，未关注的 UP 主的动态将无法被推送，请手动关注所有需要动态推送的 UP 主");
             return;
         }
 
@@ -189,16 +189,16 @@ public class BilibiliDynamicService {
             Thread.currentThread().setName("auto-follow-queue");
 
             if (properties.getDynamic().getAutoFollowInterval() < 30) {
-                log.warn("检测到自动关注 UP 主的间隔时间设置过小, 可能会造成 API 访问被暂时封禁, 推荐将其设置为 30 以上的数值");
+                log.warn("检测到自动关注 UP 主的间隔时间设置过小，可能会造成 API 访问被暂时封禁，推荐将其设置为 30 以上的数值");
             }
 
             while (!Thread.currentThread().isInterrupted()) {
                 try {
                     Up up = autoFollowQueue.take();
-                    log.info("尝试关注 UP 主: {} ({})", up.getUname(), up.getUid());
+                    log.info("尝试关注 UP 主：{}（{}）", up.getUname(), up.getUid());
                     bilibili.followUp(up.getUid());
                     alreadyFollowUps.add(up);
-                    log.info("关注 {} ({}) 成功", up.getUname(), up.getUid());
+                    log.info("关注 {}（{}）成功", up.getUname(), up.getUid());
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     return;
@@ -208,7 +208,7 @@ public class BilibiliDynamicService {
 
                 try {
                     if (CollectionUtils.isNotEmpty(autoFollowQueue)) {
-                        log.info("即将在 {} 秒后关注下一个 UP 主, 自动关注队列中还剩余 {} 个 UP 主", properties.getDynamic().getAutoFollowInterval(), autoFollowQueue.size());
+                        log.info("即将在 {} 秒后关注下一个 UP 主，自动关注队列中还剩余 {} 个 UP 主", properties.getDynamic().getAutoFollowInterval(), autoFollowQueue.size());
                     }
                     Thread.sleep(properties.getDynamic().getAutoFollowInterval() * 1000L);
                 } catch (InterruptedException e) {
@@ -237,7 +237,7 @@ public class BilibiliDynamicService {
             return;
         }
 
-        log.info("检测到 {} 个打开了动态推送但未关注的 UP 主: [{}], 开始自动关注", notFollowUps.size(), notFollowUps.stream().map(up -> up.getUname() + "(" + up.getUid() + ")").collect(Collectors.joining(", ")));
+        log.info("检测到 {} 个打开了动态推送但未关注的 UP 主：[{}]，开始自动关注", notFollowUps.size(), notFollowUps.stream().map(up -> up.getUname() + "（" + up.getUid() + "）").collect(Collectors.joining("，")));
 
         autoFollowQueue.addAll(notFollowUps);
     }

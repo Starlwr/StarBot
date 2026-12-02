@@ -3454,7 +3454,7 @@ public class BilibiliDynamicPainterTest {
                 Files.createDirectories(outputPath);
                 String outputFile = outputPath.resolve(data.type() + "-" + dynamic.getId() + ".png").toString();
                 result = painter.paint(outputFile);
-                System.out.println("已绘制: " + data.type() + "/" + dynamic.getId() + " -> " + outputFile);
+                System.out.println("已绘制：" + data.type() + "/" + dynamic.getId() + " -> " + outputFile);
             } else {
                 result = painter.paint();
             }

@@ -37,24 +37,24 @@ import java.util.Optional;
 
 /**
  * <h3>Bilibili 下播推送处理器</h3>
- * <h4>参数格式:</h4>
+ * <h4>参数格式：</h4>
  * <pre>
  *     {
- *         "at_all": Boolean (是否 @ 全体成员)
- *         "message": String (推送消息模版)
- *         "modules": JSONObject (直播报告各模块开关)
+ *         "at_all": Boolean（是否 @ 全体成员）
+ *         "message": String（推送消息模版）
+ *         "modules": JSONObject（直播报告各模块开关）
  *     }
  * </pre>
  * <h4>推送消息模版支持的参数：</h4>
  * <ul>
- *     <li>{uname}: 昵称</li>
- *     <li>{hours}: 直播小时数</li>
- *     <li>{minutes}: 直播分钟数</li>
- *     <li>{seconds}: 直播秒数</li>
- *     <li>{time}: 直播时长，格式为：11 时 45 分 14 秒，自动省略值为 0 的部分</li>
- *     <li>{picture}: 直播报告图片</li>
+ *     <li>{uname}：昵称</li>
+ *     <li>{hours}：直播小时数</li>
+ *     <li>{minutes}：直播分钟数</li>
+ *     <li>{seconds}：直播秒数</li>
+ *     <li>{time}：直播时长，格式为：11 时 45 分 14 秒，自动省略值为 0 的部分</li>
+ *     <li>{picture}：直播报告图片</li>
  * </ul>
- * <h4>默认参数:</h4>
+ * <h4>默认参数：</h4>
  * <pre>
  *     {
  *         "at_all": false,
@@ -152,7 +152,7 @@ public class BilibiliLiveOffPushHandler implements StarBotEventHandler {
         try {
             up = bilibili.getUpInfoByUid(event.getSource().getUid());
         } catch (Exception e) {
-            log.error("获取 Bilibili 用户信息失败, UID: {}, 昵称: {}, 房间号: {}", event.getSource().getUid(), event.getSource().getUname(), event.getSource().getRoomId(), e);
+            log.error("获取 Bilibili 用户信息失败，UID：{}，昵称：{}，房间号：{}", event.getSource().getUid(), event.getSource().getUname(), event.getSource().getRoomId(), e);
             up = new Up(event.getSource().getUid(), event.getSource().getUname(), event.getSource().getRoomId());
         }
         String uname = up.getUname();
@@ -214,7 +214,7 @@ public class BilibiliLiveOffPushHandler implements StarBotEventHandler {
                         try {
                             Files.createDirectories(path.getParent());
                         } catch (IOException e) {
-                            log.error("创建直播报告图片保存目录失败: {}", path.getParent(), e);
+                            log.error("创建直播报告图片保存目录失败：{}", path.getParent(), e);
                         }
                         optionalBase64 = reportPainter.paint(path.toString());
                     } else {
@@ -230,7 +230,7 @@ public class BilibiliLiveOffPushHandler implements StarBotEventHandler {
                 if (base64 != null) {
                     content = content.replace("{picture}", "{image_base64=" + base64 + "}");
                 } else {
-                    log.error("生成直播报告图片失败, UID: {}, 昵称: {}, 房间号: {}", up.getUid(), up.getUname(), up.getRoomId());
+                    log.error("生成直播报告图片失败，UID：{}，昵称：{}，房间号：{}", up.getUid(), up.getUname(), up.getRoomId());
                     content = content.replace("{picture}", "");
                 }
             }

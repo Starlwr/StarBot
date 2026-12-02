@@ -21,22 +21,22 @@ import java.util.List;
 
 /**
  * <h3>Bilibili 开播推送处理器</h3>
- * <h4>参数格式:</h4>
+ * <h4>参数格式：</h4>
  * <pre>
  *     {
- *         "at_all": Boolean (是否 @ 全体成员)
- *         "message": String (推送消息模版)
- *         "reconnect_message": String (断线重连推送消息)
+ *         "at_all": Boolean（是否 @ 全体成员）
+ *         "message": String（推送消息模版）
+ *         "reconnect_message": String（断线重连推送消息）
  *     }
  * </pre>
  * <h4>推送消息模版支持的参数：</h4>
  * <ul>
- *     <li>{uname}: 昵称</li>
- *     <li>{title}: 直播间标题</li>
- *     <li>{url}: 直播间链接</li>
- *     <li>{cover}: 直播间封面图片</li>
+ *     <li>{uname}：昵称</li>
+ *     <li>{title}：直播间标题</li>
+ *     <li>{url}：直播间链接</li>
+ *     <li>{cover}：直播间封面图片</li>
  * </ul>
- * <h4>默认参数:</h4>
+ * <h4>默认参数：</h4>
  * <pre>
  *     {
  *         "at_all": false,
@@ -86,7 +86,7 @@ public class BilibiliLiveOnPushHandler implements StarBotEventHandler {
             Up up = bilibili.getUpInfoByUid(event.getSource().getUid());
             uname = up.getUname();
         } catch (Exception e) {
-            log.error("获取 Bilibili 用户昵称失败, UID: {}, 昵称: {}, 房间号: {}", event.getSource().getUid(), event.getSource().getUname(), event.getSource().getRoomIdString(), e);
+            log.error("获取 Bilibili 用户昵称失败，UID：{}，昵称：{}，房间号：{}", event.getSource().getUid(), event.getSource().getUname(), event.getSource().getRoomIdString(), e);
         }
 
         String title = "";
@@ -98,7 +98,7 @@ public class BilibiliLiveOnPushHandler implements StarBotEventHandler {
                 cover = "{image_url=" + room.getCover() + "}";
             }
         } catch (Exception e) {
-            log.error("获取 Bilibili 直播间封面信息失败, UID: {}, 昵称: {}, 房间号: {}", event.getSource().getUid(), event.getSource().getUname(), event.getSource().getRoomIdString(), e);
+            log.error("获取 Bilibili 直播间封面信息失败，UID：{}，昵称：{}，房间号：{}", event.getSource().getUid(), event.getSource().getUname(), event.getSource().getRoomIdString(), e);
         }
 
         String raw = params.getString("message");

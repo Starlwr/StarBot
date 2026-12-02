@@ -48,7 +48,7 @@ public class BilibiliLiveRoomConnectTaskService {
     @EventListener(StarBotDataSourceLoadCompleteEvent.class)
     public void onStarBotDataSourceLoadCompleteEvent() {
         if (!properties.getLive().isEnableConnectLiveRoom()) {
-            log.warn("未启用直播间连接, 将不会连接到直播间, 数据抓取等服务不可用");
+            log.warn("未启用直播间连接，将不会连接到直播间，数据抓取等服务不可用");
             return;
         }
 
@@ -59,7 +59,7 @@ public class BilibiliLiveRoomConnectTaskService {
                     ConnectTask task = taskQueue.take();
                     synchronized (BilibiliLiveRoomConnectTaskService.this) {
                         Up up = task.getConnector().getUp();
-                        log.info("从直播间连接队列中取出 {}(UID: {}, 房间号: {}), 当前直播间连接队列长度: {}", up.getUname(), up.getUid(), up.getRoomIdString(), taskQueue.size());
+                        log.info("从直播间连接队列中取出 {}（UID：{}，房间号：{}），当前直播间连接队列长度：{}", up.getUname(), up.getUid(), up.getRoomIdString(), taskQueue.size());
                         task.call();
                     }
                     Thread.sleep(properties.getLive().getLiveRoomConnectInterval());
@@ -86,12 +86,12 @@ public class BilibiliLiveRoomConnectTaskService {
 
         ConnectTask task = new ConnectTask(connector);
         if (taskQueue.contains(task)) {
-            log.warn("{}(UID: {}, 房间号: {}) 已存在于任务队列中, 无需重复添加", up.getUname(), up.getUid(), up.getRoomIdString());
+            log.warn("{}（UID：{}，房间号：{}）已存在于任务队列中，无需重复添加", up.getUname(), up.getUid(), up.getRoomIdString());
             return false;
         }
 
         taskQueue.add(task);
-        log.info("已将 {}(UID: {}, 房间号: {}) 添加至直播间连接队列中, 当前直播间连接队列长度: {}", up.getUname(), up.getUid(), up.getRoomIdString(), taskQueue.size());
+        log.info("已将 {}（UID：{}，房间号：{}）添加至直播间连接队列中，当前直播间连接队列长度：{}", up.getUname(), up.getUid(), up.getRoomIdString(), taskQueue.size());
 
         return true;
     }
@@ -107,10 +107,10 @@ public class BilibiliLiveRoomConnectTaskService {
         ConnectTask task = new ConnectTask(connector);
         if (taskQueue.contains(task)) {
             if (taskQueue.remove(task)) {
-                log.info("已将 {}(UID: {}, 房间号: {}) 从直播间连接队列中移除, 当前直播间连接队列长度: {}", up.getUname(), up.getUid(), up.getRoomIdString(), taskQueue.size());
+                log.info("已将 {}（UID：{}，房间号：{}）从直播间连接队列中移除，当前直播间连接队列长度：{}", up.getUname(), up.getUid(), up.getRoomIdString(), taskQueue.size());
                 return true;
             } else {
-                log.error("从任务队列移除 {}(UID: {}, 房间号: {}) 的直播间连接任务失败", up.getUname(), up.getUid(), up.getRoomIdString());
+                log.error("从任务队列移除 {}（UID：{}，房间号：{}）的直播间连接任务失败", up.getUname(), up.getUid(), up.getRoomIdString());
             }
         }
 

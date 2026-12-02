@@ -67,7 +67,7 @@ public class BilibiliAccountService {
 
         try {
             if (!Files.exists(cookiePath)) {
-                log.warn("登录凭据文件不存在, 将触发扫码登录流程");
+                log.warn("登录凭据文件不存在，将触发扫码登录流程");
                 qrCodeLogin();
                 return;
             }
@@ -75,7 +75,7 @@ public class BilibiliAccountService {
             Cookies cookies = JSON.parseObject(Files.readString(cookiePath), Cookies.class);
 
             if (cookies == null || StringUtils.isBlank(cookies.getSessData()) || StringUtils.isBlank(cookies.getBiliJct()) || StringUtils.isBlank(cookies.getBuvid3())) {
-                log.warn("登录凭据文件内容不完整或格式不正确, 将触发扫码登录流程");
+                log.warn("登录凭据文件内容不完整或格式不正确，将触发扫码登录流程");
                 qrCodeLogin();
                 return;
             }
@@ -85,19 +85,19 @@ public class BilibiliAccountService {
             String uid = bilibili.getLoginUid();
             accountInfo = bilibili.getUpInfoByUid(uid);
 
-            log.info("B 站账号登录成功, UID: {}, 昵称: {}, 房间号: {}", accountInfo.getUid(), accountInfo.getUname(), accountInfo.getRoomIdString());
+            log.info("B 站账号登录成功，UID：{}，昵称：{}，房间号：{}", accountInfo.getUid(), accountInfo.getUname(), accountInfo.getRoomIdString());
         } catch (ResponseCodeException e) {
             if (e.getCode() == -101) {
-                log.warn("尝试登录 B 站账号失败, 可能的原因为登录凭据填写不正确或已失效, 将触发扫码登录流程");
+                log.warn("尝试登录 B 站账号失败，可能的原因为登录凭据填写不正确或已失效，将触发扫码登录流程");
             } else {
-                log.warn("尝试登录 B 站账号失败, 将触发扫码登录流程", e);
+                log.warn("尝试登录 B 站账号失败，将触发扫码登录流程", e);
             }
             qrCodeLogin();
         } catch (JSONException e) {
-            log.warn("登录凭据文件格式不正确, 将触发扫码登录流程");
+            log.warn("登录凭据文件格式不正确，将触发扫码登录流程");
             qrCodeLogin();
         } catch (Exception e) {
-            log.warn("尝试登录时出现异常, 将触发扫码登录流程", e);
+            log.warn("尝试登录时出现异常，将触发扫码登录流程", e);
             qrCodeLogin();
         }
     }
@@ -114,7 +114,7 @@ public class BilibiliAccountService {
 
         loginUrl = url;
 
-        log.info("请使用 Bilibili APP 扫描以下二维码进行登录, 若终端二维码无法扫描, 请打开 http://localhost:{}/bilibili/login/qrcode 扫描, 若当前为外网环境部署, 请将 localhost 替换为相应的 IP 或域名:", webContext.getWebServer().getPort());
+        log.info("请使用 Bilibili APP 扫描以下二维码进行登录，若终端二维码无法扫描，请打开 http://localhost:{}/bilibili/login/qrcode 扫描，若当前为外网环境部署，请将 localhost 替换为相应的 IP 或域名：", webContext.getWebServer().getPort());
         QrCodeUtil.generateQrCodeAndPrint(url, 50);
 
         while (true) {
@@ -139,7 +139,7 @@ public class BilibiliAccountService {
             }
 
             if (loginStatus) {
-                log.info("扫码登录成功, 开始使用登录凭据登录 B 站账号");
+                log.info("扫码登录成功，开始使用登录凭据登录 B 站账号");
 
                 try {
                     String uid = bilibili.getLoginUid();
@@ -150,13 +150,13 @@ public class BilibiliAccountService {
                     System.exit(0);
                 }
 
-                log.info("B 站账号登录成功, UID: {}, 昵称: {}, 房间号: {}", accountInfo.getUid(), accountInfo.getUname(), accountInfo.getRoomIdString());
+                log.info("B 站账号登录成功，UID：{}，昵称：{}，房间号：{}", accountInfo.getUid(), accountInfo.getUname(), accountInfo.getRoomIdString());
 
                 loginUrl = "";
 
                 break;
             } else {
-                log.error("登录二维码已过期, 请重试");
+                log.error("登录二维码已过期，请重试");
                 SpringApplication.exit(context);
                 System.exit(0);
             }
