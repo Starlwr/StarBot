@@ -1358,7 +1358,8 @@ public class BilibiliLiveReportPainter {
         this.painter.movePos(0, this.painter.getRowSpace());
 
         Package currentPackage = getClass().getPackage();
-        TextWithStyle text = new TextWithStyle("Designed by starbot-bilibili-plugin v" + currentPackage.getImplementationVersion(), CommonPainter.TEXT_FONT_SIZE, COLOR_PINK);
+        int copyrightSize = coreProperties.getPaint().getDefaultCopyrightSize();
+        TextWithStyle text = new TextWithStyle("Designed by starbot-bilibili-plugin v" + currentPackage.getImplementationVersion(), copyrightSize, COLOR_PINK);
 
         this.painter.drawCopyright(List.of(List.of(text)), List.of(), MARGIN);
     }
